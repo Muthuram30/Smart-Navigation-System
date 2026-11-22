@@ -1,5 +1,7 @@
 # 🚀 Smart Campus Navigation System
 
+![C](https://img.shields.io/badge/C-375A9E?logo=c&logoColor=white) ![Graph Algorithms](https://img.shields.io/badge/Graph%20Algorithms-596A8F)
+
 A graph-based navigation system designed to help students efficiently move across a campus using intelligent routing algorithms.
 
 ---
