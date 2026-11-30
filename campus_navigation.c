@@ -1,4 +1,7 @@
 #include <stdio.h>
+#include <ctype.h>
+#include <errno.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define N 17
@@ -13,7 +16,7 @@ char *names[N] = {
 "CRICKET_GROUND","VOLLEY_COURT","HOSTEL"
 };
 
-// Crowd values (same as HTML)
+// Fixed crowd factors for entering each location.
 float crowd[N] = {
 1.0,1.8,1.0,1.2,1.5,2.0,1.3,1.6,1.0,1.1,1.7,
 1.2,1.1,1.0,1.4,1.2,1.3
@@ -48,13 +51,6 @@ void initGraph() {
     }
 }
 
-// Get node index
-int getId(char name[]){
-    for(int i=0;i<N;i++)
-        if(strcmp(name,names[i])==0) return i;
-    return -1;
-}
-
 // Print path
 void printPath(int parent[], int v){
     if(parent[v]==-1){
@@ -65,7 +61,7 @@ void printPath(int parent[], int v){
     printf(" -> %s",names[v]);
 }
 
-// Build graph (like JS buildGraph)
+// Apply the selected routing scenario to the base graph.
 void buildGraph(int g[N][N], int useBlock, int b1, int b2, int useCrowd){
     for(int i=0;i<N;i++){
         for(int j=0;j<N;j++){
@@ -102,7 +98,7 @@ void dijkstra(int g[N][N], int src, int dst){
             if(!visited[j] && (u==-1 || d[j]<d[u]))
                 u=j;
 
-        if(u==-1) break;
+        if(u==-1 || d[u]==INF) break;
 
         visited[u]=1;
 
@@ -121,7 +117,7 @@ void dijkstra(int g[N][N], int src, int dst){
         return;
     }
 
-    printf("Distance: %d\nPath: ",d[dst]);
+    printf("Route cost: %d\nPath: ",d[dst]);
     printPath(parent,dst);
     printf("\n");
 }
@@ -133,59 +129,77 @@ void showNodes(){
         printf("%d. %s\n",i,names[i]);
 }
 
-// MAIN
-int main(){
+// Return zero on end of input. Retry malformed or out-of-range entries.
+int readIndex(const char *prompt, int minimum, int maximum, int *result) {
+    char line[64];
+    for (;;) {
+        fputs(prompt, stdout);
+        fflush(stdout);
+        if (!fgets(line, sizeof line, stdin)) {
+            return 0;
+        }
+        if (!strchr(line, '\n') && !feof(stdin)) {
+            int character;
+            do {
+                character = getchar();
+            } while (character != '\n' && character != EOF);
+            puts("Input is too long.");
+            continue;
+        }
+
+        char *end;
+        errno = 0;
+        long value = strtol(line, &end, 10);
+        if (end != line && errno == 0 && value >= minimum && value <= maximum) {
+            while (isspace((unsigned char)*end)) {
+                ++end;
+            }
+            if (*end == '\0') {
+                *result = (int)value;
+                return 1;
+            }
+        }
+        printf("Enter an integer from %d to %d.\n", minimum, maximum);
+    }
+}
+
+int main(void) {
     initGraph();
 
-    int choice;
+    for (;;) {
+        int choice;
+        puts("\n--- CAMPUS NAVIGATION ---");
+        puts("1. Shortest Path");
+        puts("2. Crowd-Weighted Path");
+        puts("3. Simulate Road Block");
+        puts("4. Exit");
+        if (!readIndex("Choice: ", 1, 4, &choice) || choice == 4) {
+            break;
+        }
 
-    while(1){
-        printf("\n--- CAMPUS NAVIGATION ---\n");
-        printf("1. Shortest Path\n");
-        printf("2. Less Crowded Path\n");
-        printf("3. Simulate Road Block\n");
-        printf("4. Exit\nChoice: ");
-        scanf("%d",&choice);
-
-        if(choice==4) break;
-
+        int source, destination;
         showNodes();
-
-        int src,dst;
-        printf("Enter source index: ");
-        scanf("%d",&src);
-        printf("Enter destination index: ");
-        scanf("%d",&dst);
-
-        int g[N][N];
-
-        if(choice==1){
-            buildGraph(g,0,0,0,0);
-            printf("\n[Shortest Path - Dijkstra]\n");
-            dijkstra(g,src,dst);
+        if (!readIndex("Enter source index: ", 0, N - 1, &source) ||
+            !readIndex("Enter destination index: ", 0, N - 1, &destination)) {
+            break;
         }
 
-        else if(choice==2){
-            buildGraph(g,0,0,0,1);
-            printf("\n[Less Crowded Path]\n");
-            dijkstra(g,src,dst);
+        int blockedFirst = 0, blockedSecond = 0;
+        if (choice == 3) {
+            if (!readIndex("Enter first index of blocked road: ", 0, N - 1, &blockedFirst) ||
+                !readIndex("Enter second index of blocked road: ", 0, N - 1, &blockedSecond)) {
+                break;
+            }
+            if (blockedFirst == blockedSecond || base[blockedFirst][blockedSecond] == INF) {
+                puts("There is no direct road between those locations.");
+                continue;
+            }
+            printf("Blocked road: %s <-> %s\n", names[blockedFirst], names[blockedSecond]);
         }
 
-        else if(choice==3){
-            int b1,b2;
-            printf("Enter node1 to block: ");
-            scanf("%d",&b1);
-            printf("Enter node2 to block: ");
-            scanf("%d",&b2);
-
-            buildGraph(g,1,b1,b2,0);
-
-            printf("\n[Blocked Edge: %s <-> %s]\n",names[b1],names[b2]);
-            printf("Rerouting...\n");
-
-            dijkstra(g,src,dst);
-        }
+        int graph[N][N];
+        buildGraph(graph, choice == 3, blockedFirst, blockedSecond, choice == 2);
+        dijkstra(graph, source, destination);
     }
-
     return 0;
 }

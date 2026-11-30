@@ -1,153 +1,25 @@
-# 🚀 Smart Campus Navigation System
+# Smart Campus Navigation System
 
-![C](https://img.shields.io/badge/C-375A9E?logo=c&logoColor=white) ![Graph Algorithms](https://img.shields.io/badge/Graph%20Algorithms-596A8F)
+A C command-line program that finds routes through a fixed graph of 17 campus locations.
 
-A graph-based navigation system designed to help students efficiently move across a campus using intelligent routing algorithms.
+| Mode | How route cost is calculated |
+| --- | --- |
+| Shortest path | Sum of road distances |
+| Crowd-weighted path | Sum of road distances multiplied by the crowd factor of each destination node, truncated to an integer for each road |
+| Simulated road block | Sum of road distances after excluding a selected road in both directions |
 
----
+All three modes use Dijkstra's algorithm. The program scans an adjacency matrix to find the next node and follows predecessor links to print the route. Crowd factors are fixed examples, and you choose the blocked road when simulating a closure.
 
-## 📌 Overview
+## Build and use
 
-Navigating a campus with multiple buildings, crowded areas, and dynamic conditions can be challenging.
-This project models a campus as a graph and applies classic algorithms like **Dijkstra** and **BFS**, along with a **crowd-aware optimization approach**, to provide optimal routes.
-
----
-
-## 🎯 Key Features
-
-* 🔹 **Shortest Path (Dijkstra)**
-
-  * Finds the minimum distance between two locations.
-
-* 🔹 **Fewest Stops (BFS)**
-
-  * Minimizes intermediate nodes for simpler navigation.
-
-* 🔹 **Crowd-Aware Routing**
-
-  * Adjusts path based on real-time congestion using weighted edges.
-
-* 🔹 **Road Block Detection**
-
-  * Dynamically removes blocked paths and reroutes automatically.
-
----
-
-## 🧠 Algorithms Used
-
-### 1. Dijkstra's Algorithm
-
-* Greedy approach using priority queue
-* Minimizes total distance
-* Best for fastest route
-
-### 2. Breadth-First Search (BFS)
-
-* Level-by-level traversal
-* Ignores weights
-* Best for minimum stops
-
-### 3. Crowd-Aware Dijkstra
-
-* Modified weights:
-
-  ```
-  Effective Weight = Distance × Crowd Factor
-  ```
-* Avoids congested areas
-
----
-
-## 🗺️ Graph Model
-
-* **17 Nodes** → Campus locations
-* **Edges** → Roads between locations
-* **Weights** → Distance + crowd factor
-* Supports alternate paths and dynamic updates
-
----
-
-## ⚙️ How It Works
-
-1. User selects:
-
-   * Source node
-   * Destination node
-   * Routing mode
-
-2. Graph is constructed with weights
-
-3. Selected algorithm runs:
-
-   * Dijkstra / BFS
-
-4. Path is reconstructed
-
-5. Output includes:
-
-   * Path sequence
-   * Total distance
-   * Algorithm used
-   * Crowd status
-
----
-
-## 📊 Sample Output
-
-```
-Source: GATE
-Destination: CANTEEN
-
-Path:
-GATE → AUDITORIUM → MAIN_BLOCK → LIBRARY → CANTEEN
-
-Total Distance: 21 units
-Algorithm Used: Dijkstra
+```sh
+cc -std=c11 -Wall -Wextra -pedantic campus_navigation.c -o campus_navigation
+./campus_navigation
 ```
 
----
+Choose a routing mode, then enter the source and destination indexes shown in the menu. In road block mode, enter the two endpoints of a road to exclude. The output shows the route and its total cost. In shortest path and road block modes, this cost is the distance in graph units.
 
-## 💡 Advantages
+## Files
 
-* Real-time decision making
-* Multiple routing strategies
-* Scalable architecture
-* Handles congestion intelligently
-* Fault-tolerant (handles road blocks)
-
----
-
-## 🔮 Future Enhancements
-
-* 📱 Mobile App Integration
-* 📍 GPS-based live navigation
-* 🧭 AR-based directional guidance
-* 📡 IoT-based real-time crowd detection
-
----
-
-## 🛠️ Tech Stack
-
-* C Programming
-* Graph Data Structures
-* Algorithm Design (Dijkstra, BFS)
-
----
-
-## 📂 Project Structure
-
-```
-Smart-Navigation-System/
-│── dsa.c
-│── README.md
-│── SmartCampusNavigation.pptx
-```
-
----
-
-## 👨‍💻 Author
-
-**Muthuram**
-🔗 GitHub: https://github.com/Muthuram30
-
----
+- [campus_navigation.c](campus_navigation.c) contains the graph, routing logic and terminal interface.
+- [LICENSE](LICENSE) contains the MIT license.
